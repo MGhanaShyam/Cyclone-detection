@@ -1,0 +1,90 @@
+# Model Configuration
+model:
+  name: "GapFill"
+  
+  # Image and patch configuration
+  img_size: [1, 480, 1440]   # [time, height, width]
+  patch_size: [1, 30, 30]    # [time_patch, height_patch, width_patch]
+  in_chans: 1                # Number of input channels
+  
+  # Encoder configuration
+  encoder_embed_dim: 912
+  encoder_depth: 24
+  encoder_num_heads: 16
+  
+  # Decoder configuration
+  decoder_embed_dim: 512
+  decoder_depth: 16
+  decoder_num_heads: 16
+  
+  # Common configuration
+  mlp_ratio: 4.0
+  norm_pix_loss: false
+  drop_channels_rate: 0.0
+  
+  # Gap Fill specific configuration
+  adjacent_masking: false
+  mask_ratio: 0.75
+  teacher_mask_ratio: 0.75
+  
+  # DINO parameters
+  norm_last_layer: true
+  dino_head_dim: 1024
+  warmup_teacher_temp: 0.04
+  teacher_temp: 0.04
+  warmup_teacher_temp_epochs: 5
+  student_temp: 0.1
+  center_momentum: 0.9
+  momentum_teacher: 0.996
+  
+  # Multi-crop configuration
+  num_teacher_views: 1
+  num_student_views: 1
+  num_register_tokens: 0
+  pooling: "cls"
+  
+  # Pretrained model settings
+  pretrained:
+    enabled: true
+    checkpoint_path: "./checkpoints/foundation_model/last.ckpt"
+    model_size: "ata"
+    freeze_level: "none"
+
+training:
+  # Training configuration
+  epochs: 100
+  max_training_steps: 100000
+  val_step: 0
+  
+  # Data configuration
+  input_horizon: 1
+  channels_in: 1
+  batch_size: 16
+  micro_batch_size: 4
+  accumulate_grad_batches: 2
+  
+  # Dataloader configuration
+  num_workers: 8
+  prefetch_factor: 8
+  
+  # Optimizer configuration
+  optimizer: 
+    learning_rate_exponent: 4
+    
+  # Scheduler configuration
+  scheduler: 
+    type: "CosineAnnealingLR"
+    warmup_steps: 500
+    total_steps: 100000
+    eta_min: 1.0e-6
+    last_step: -1
+    
+  # Loss configuration
+  perceptual_weight: 0.0
+  
+  # Precision and distributed training
+  precision: "32-true"
+  ds_config: 2
+  
+  # Model preset
+  preset_model: "gap_fill"
